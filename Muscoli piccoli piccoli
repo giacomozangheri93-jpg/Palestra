@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Scheda · Giacomo</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&display=swap');
+
+  :root {
+    --bg: #0a0a0f;
+    --surface: #13131a;
+    --surface2: #1c1c28;
+    --border: #2a2a3a;
+    --accent: #e8ff47;
+    --accent2: #ff6b35;
+    --text: #f0f0f5;
+    --muted: #6b6b85;
+    --danger: #ff4757;
+    --success: #2ed573;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  .header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 20px 12px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .header-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 14px; }
+  .logo { font-family: 'Bebas Neue', cursive; font-size: 28px; letter-spacing: 2px; color: var(--accent); line-height: 1; }
+  .logo span { color: var(--muted); font-size: 13px; display: block; font-family: 'DM Sans', sans-serif; letter-spacing: 0; font-weight: 400; margin-top: 2px; }
+  .epic-badge { background: var(--accent); color: #000; font-family: 'Bebas Neue', cursive; font-size: 16px; letter-spacing: 2px; padding: 4px 10px; border-radius: 4px; }
+
+  .tabs { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab { flex-shrink: 0; background: var(--surface2); border: 1px solid var(--border); color: var(--muted); font-family: 'Bebas Neue', cursive; font-size: 15px; letter-spacing: 1.5px; padding: 8px 16px; border-radius: 8px; cursor: pointer; transition: all 0.2s; }
+  .tab.active { background: var(--accent); border-color: var(--accent); color: #000; }
+
+  .content { padding: 20px 16px 120px; }
+  .day-panel { display: none; }
+  .day-panel.active { display: block; }
+
+  .warmup-banner { background: linear-gradient(135deg, var(--surface2), #1a1a2e); border: 1px solid var(--border); border-left: 3px solid var(--accent2); border-radius: 10px; padding: 12px 14px; margin-bottom: 20px; font-size: 12px; color: var(--muted); line-height: 1.5; }
+  .warmup-banner strong { color: var(--accent2); font-size: 11px; text-transform: uppercase; letter-spacing: 1px; display: block; margin-bottom: 3px; }
+
+  .exercise-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; margin-bottom: 12px; overflow: hidden; }
+  .exercise-card.cardio { border-left: 3px solid #00d2d3; }
+  .exercise-card.cardio .card-header { background: linear-gradient(135deg, #00d2d31a, transparent); }
+
+  .card-header { display: flex; align-items: center; padding: 14px 16px; gap: 12px; }
+  .exercise-num { font-family: 'Bebas Neue', cursive; font-size: 22px; color: var(--accent); line-height: 1; min-width: 28px; }
+  .exercise-info { flex: 1; min-width: 0; }
+  .exercise-name { font-size: 15px; font-weight: 600; color: var(--text); margin-bottom: 3px; text-transform: capitalize; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .exercise-meta { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  .badge { font-size: 11px; font-weight: 500; padding: 2px 8px; border-radius: 20px; background: var(--surface2); color: var(--muted); border: 1px solid var(--border); }
+  .badge.sets { color: var(--accent); border-color: #e8ff4740; background: #e8ff4710; }
+  .badge.rest { color: var(--accent2); border-color: #ff6b3540; background: #ff6b3510; }
+  .badge.cardio-badge { color: #00d2d3; border-color: #00d2d340; background: #00d2d310; }
+
+  .edit-btn { background: var(--surface2); border: 1px solid var(--border); color: var(--muted); border-radius: 8px; width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 14px; flex-shrink: 0; transition: all 0.2s; }
+  .edit-btn:active { background: #e8ff4720; border-color: var(--accent); color: var(--accent); }
+
+  .card-actions { display: flex; gap: 8px; padding: 0 16px 14px; }
+
+  .weight-group { display: flex; align-items: center; background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; flex: 1; }
+  .weight-btn { background: none; border: none; color: var(--muted); font-size: 20px; padding: 10px 14px; cursor: pointer; transition: color 0.15s; line-height: 1; }
+  .weight-btn:active { color: var(--accent); }
+  .weight-input { flex: 1; background: none; border: none; color: var(--text); text-align: center; font-family: 'Bebas Neue', cursive; font-size: 20px; letter-spacing: 1px; outline: none; min-width: 0; }
+  .weight-label { color: var(--muted); font-size: 11px; padding-right: 10px; }
+
+  .timer-btn { background: var(--surface2); border: 1px solid var(--border); color: var(--muted); border-radius: 10px; padding: 10px 14px; cursor: pointer; font-size: 18px; transition: all 0.2s; display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .timer-btn span { font-size: 12px; font-weight: 600; }
+  .timer-btn.active { background: #e8ff4720; border-color: var(--accent); color: var(--accent); }
+  .timer-btn.done { background: #2ed57320; border-color: var(--success); color: var(--success); }
+
+  .note-row { padding: 0 16px 12px; }
+  .note-input { width: 100%; background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; color: var(--muted); font-family: 'DM Sans', sans-serif; font-size: 12px; padding: 8px 12px; outline: none; resize: none; transition: border-color 0.2s; }
+  .note-input:focus { border-color: var(--accent); color: var(--text); }
+  .note-input::placeholder { color: var(--border); }
+
+  .add-exercise-btn { width: 100%; background: transparent; border: 1px dashed var(--border); color: var(--muted); border-radius: 14px; padding: 14px; cursor: pointer; font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 500; display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 4px; transition: all 0.2s; }
+  .add-exercise-btn:active { border-color: var(--accent); color: var(--accent); }
+
+  .section-label { font-family: 'Bebas Neue', cursive; font-size: 20px; letter-spacing: 2px; color: var(--accent); margin-bottom: 14px; display: flex; align-items: center; gap: 10px; }
+  .section-label::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+  .objective-banner { background: linear-gradient(135deg, #e8ff4715, #ff6b3510); border: 1px solid #e8ff4730; border-radius: 10px; padding: 12px 16px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; }
+  .obj-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+  .obj-value { font-family: 'Bebas Neue', cursive; font-size: 20px; color: var(--accent); letter-spacing: 1px; }
+  .instructor { font-size: 12px; color: var(--muted); text-align: right; }
+  .instructor strong { color: var(--text); display: block; }
+
+  /* TIMER OVERLAY */
+  .timer-overlay { position: fixed; bottom: 0; left: 0; right: 0; background: var(--surface); border-top: 2px solid var(--accent); padding: 16px 20px 40px; z-index: 200; transform: translateY(100%); transition: transform 0.35s cubic-bezier(0.34,1.56,0.64,1); display: flex; align-items: center; gap: 16px; }
+  .timer-overlay.visible { transform: translateY(0); }
+  .timer-exercise-name { flex: 1; font-size: 13px; color: var(--muted); line-height: 1.3; }
+  .timer-exercise-name strong { color: var(--text); display: block; font-size: 15px; }
+  .timer-circle { position: relative; width: 80px; height: 80px; flex-shrink: 0; }
+  .timer-svg { transform: rotate(-90deg); }
+  .timer-bg { fill: none; stroke: var(--surface2); stroke-width: 4; }
+  .timer-progress { fill: none; stroke: var(--accent); stroke-width: 4; stroke-linecap: round; transition: stroke-dashoffset 0.5s linear; }
+  .timer-text { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); font-family: 'Bebas Neue', cursive; font-size: 26px; color: var(--accent); letter-spacing: 1px; }
+  .timer-stop { background: #ff475720; border: 1px solid var(--danger); color: var(--danger); border-radius: 10px; padding: 14px 16px; cursor: pointer; font-size: 18px; flex-shrink: 0; }
+  .timer-overlay.done-state .timer-progress { stroke: var(--success); }
+  .timer-overlay.done-state .timer-text { color: var(--success); }
+
+  /* EDIT SHEET */
+  .sheet-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 300; opacity: 0; pointer-events: none; transition: opacity 0.3s; backdrop-filter: blur(4px); }
+  .sheet-backdrop.visible { opacity: 1; pointer-events: all; }
+
+  .edit-sheet { position: fixed; bottom: 0; left: 0; right: 0; background: var(--surface); border-top: 1px solid var(--border); border-radius: 20px 20px 0 0; padding: 0 20px 50px; z-index: 400; transform: translateY(100%); transition: transform 0.38s cubic-bezier(0.34,1.2,0.64,1); max-height: 90vh; overflow-y: auto; }
+  .edit-sheet.visible { transform: translateY(0); }
+
+  .sheet-handle { width: 40px; height: 4px; background: var(--border); border-radius: 2px; margin: 12px auto 20px; }
+  .sheet-title { font-family: 'Bebas Neue', cursive; font-size: 22px; letter-spacing: 2px; color: var(--accent); margin-bottom: 20px; }
+
+  .field-group { margin-bottom: 16px; }
+  .field-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); margin-bottom: 8px; display: block; }
+  .field-input { width: 100%; background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 15px; padding: 12px 14px; outline: none; transition: border-color 0.2s; -webkit-appearance: none; }
+  .field-input:focus { border-color: var(--accent); }
+  .field-input::placeholder { color: var(--border); }
+  .field-input.error { border-color: var(--danger); }
+
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  .type-selector { display: flex; gap: 8px; }
+  .type-option { flex: 1; background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; color: var(--muted); font-family: 'DM Sans', sans-serif; font-size: 12px; font-weight: 600; padding: 10px 4px; cursor: pointer; text-align: center; transition: all 0.2s; }
+  .type-option.selected { background: #e8ff4720; border-color: var(--accent); color: var(--accent); }
+
+  .sheet-actions { display: flex; gap: 10px; margin-top: 24px; }
+  .btn-primary { flex: 1; background: var(--accent); border: none; border-radius: 12px; color: #000; font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 700; padding: 15px; cursor: pointer; }
+  .btn-primary:active { opacity: 0.8; }
+  .btn-danger { background: #ff475720; border: 1px solid var(--danger); border-radius: 12px; color: var(--danger); font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 700; padding: 15px 20px; cursor: pointer; }
+  .btn-cancel { background: var(--surface2); border: 1px solid var(--border); border-radius: 12px; color: var(--muted); font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 600; padding: 15px 18px; cursor: pointer; }
+
+  .toast { position: fixed; top: 20px; left: 50%; transform: translateX(-50%) translateY(-80px); background: var(--success); color: #000; font-weight: 600; font-size: 13px; padding: 10px 20px; border-radius: 20px; z-index: 500; transition: transform 0.3s ease; white-space: nowrap; }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<div class="toast" id="toast">✓ Salvato!</div>
+
+<div class="sheet-backdrop" id="sheetBackdrop" onclick="closeEditSheet()"></div>
+
+<div class="edit-sheet" id="editSheet">
+  <div class="sheet-handle"></div>
+  <div class="sheet-title" id="sheetTitle">Modifica Esercizio</div>
+
+  <div class="field-group">
+    <label class="field-label">Nome esercizio</label>
+    <input class="field-input" id="editName" type="text" placeholder="es. Bench press">
+  </div>
+
+  <div class="row2">
+    <div class="field-group">
+      <label class="field-label">Serie × Rip.</label>
+      <input class="field-input" id="editSets" type="text" placeholder="es. 4×12">
+    </div>
+    <div class="field-group">
+      <label class="field-label">Recupero (sec)</label>
+      <input class="field-input" id="editRest" type="number" inputmode="numeric" placeholder="es. 60">
+    </div>
+  </div>
+
+  <div class="field-group">
+    <label class="field-label">Tipo esercizio</label>
+    <div class="type-selector">
+      <div class="type-option selected" data-type="weight" onclick="selectType('weight')">🏋️ Pesi</div>
+      <div class="type-option" data-type="bodyweight" onclick="selectType('bodyweight')">💪 Corpo lib.</div>
+      <div class="type-option" data-type="cardio" onclick="selectType('cardio')">🚴 Cardio</div>
+    </div>
+  </div>
+
+  <div class="sheet-actions">
+    <button class="btn-primary" onclick="saveEdit()">Salva</button>
+    <button class="btn-danger" id="deleteBtn" onclick="deleteExercise()">🗑</button>
+    <button class="btn-cancel" onclick="closeEditSheet()">✕</button>
+  </div>
+</div>
+
+<div class="header">
+  <div class="header-top">
+    <div class="logo">Giacomo<span>Scheda Dimagrimento · 2026</span></div>
+    <div class="epic-badge">EPIC GYM</div>
+  </div>
+  <div class="tabs">
+    <div class="tab active" onclick="switchDay(0)">GIORNO 1</div>
+    <div class="tab" onclick="switchDay(1)">GIORNO 2</div>
+    <div class="tab" onclick="switchDay(2)">GIORNO 3</div>
+    <div class="tab" onclick="switchDay(3)">GIORNO 4</div>
+  </div>
+</div>
+
+<div class="content">
+  <div class="day-panel active" id="day-0">
+    <div class="objective-banner">
+      <div><div class="obj-label">Obiettivo</div><div class="obj-value">Dimagrimento</div></div>
+      <div class="instructor"><strong>Luca Ferri</strong>Istruttore</div>
+    </div>
+    <div class="warmup-banner"><strong>🔥 Riscaldamento</strong>10 minuti prima di ogni sessione + mobilità articolare sui muscoli coinvolti</div>
+    <div class="section-label">Serie Principali</div>
+    <div id="exercises-0"></div>
+    <button class="add-exercise-btn" onclick="openAddSheet(0)">＋ Aggiungi esercizio</button>
+  </div>
+  <div class="day-panel" id="day-1">
+    <div class="warmup-banner"><strong>🔥 Riscaldamento</strong>10 minuti prima di ogni sessione + mobilità articolare sui muscoli coinvolti</div>
+    <div class="section-label">Serie Principali</div>
+    <div id="exercises-1"></div>
+    <button class="add-exercise-btn" onclick="openAddSheet(1)">＋ Aggiungi esercizio</button>
+  </div>
+  <div class="day-panel" id="day-2">
+    <div class="warmup-banner"><strong>🔥 Riscaldamento</strong>10 minuti prima di ogni sessione + mobilità articolare sui muscoli coinvolti</div>
+    <div class="section-label">Serie Principali</div>
+    <div id="exercises-2"></div>
+    <button class="add-exercise-btn" onclick="openAddSheet(2)">＋ Aggiungi esercizio</button>
+  </div>
+  <div class="day-panel" id="day-3">
+    <div class="warmup-banner"><strong>🔥 Riscaldamento</strong>10 minuti prima di ogni sessione + mobilità articolare sui muscoli coinvolti</div>
+    <div class="section-label">Serie Principali</div>
+    <div id="exercises-3"></div>
+    <button class="add-exercise-btn" onclick="openAddSheet(3)">＋ Aggiungi esercizio</button>
+  </div>
+</div>
+
+<div class="timer-overlay" id="timerOverlay">
+  <div class="timer-exercise-name"><strong id="timerExName">—</strong>Recupero in corso...</div>
+  <div class="timer-circle">
+    <svg class="timer-svg" width="80" height="80" viewBox="0 0 80 80">
+      <circle class="timer-bg" cx="40" cy="40" r="34"/>
+      <circle class="timer-progress" id="timerRing" cx="40" cy="40" r="34" stroke-dasharray="213.6" stroke-dashoffset="0"/>
+    </svg>
+    <div class="timer-text" id="timerDisplay">0</div>
+  </div>
+  <button class="timer-stop" onclick="stopTimer()">✕</button>
+</div>
+
+<script>
+const DEFAULT_WORKOUTS = [
+  [
+    {name:"Spinte panca 45°",sets:"4×12",rest:60,type:"weight"},
+    {name:"Leg press 45°",sets:"4×12",rest:60,type:"weight"},
+    {name:"Spinte panca piana",sets:"4×10",rest:60,type:"weight"},
+    {name:"Reverse crunch",sets:"3×20",rest:30,type:"bodyweight"},
+    {name:"Tapis roulant / Cyclette",sets:"10 min",rest:0,type:"cardio"},
+    {name:"Pectoral (macchina)",sets:"3×15",rest:45,type:"weight"},
+    {name:"Rematore manubri su panca",sets:"3×10",rest:30,type:"weight"},
+    {name:"Step up",sets:"3×10/gamba",rest:60,type:"bodyweight"},
+    {name:"Tapis roulant / Cyclette",sets:"10 min",rest:0,type:"cardio"},
+  ],
+  [
+    {name:"Squat",sets:"4×12",rest:60,type:"weight"},
+    {name:"Lat machine presa larga",sets:"4×10",rest:60,type:"weight"},
+    {name:"Chest press",sets:"4×12",rest:60,type:"weight"},
+    {name:'Side plank',sets:'3×40"',rest:30,type:"bodyweight"},
+    {name:"Tapis roulant / Cyclette",sets:"10 min",rest:0,type:"cardio"},
+    {name:"Croci ai cavi",sets:"3×15",rest:45,type:"weight"},
+    {name:"Pulley",sets:"3×12",rest:45,type:"weight"},
+    {name:"Military press",sets:"3×12",rest:45,type:"weight"},
+    {name:"Tapis roulant / Cyclette",sets:"10 min",rest:0,type:"cardio"},
+  ],
+  [
+    {name:"Bench press",sets:"4×10",rest:60,type:"weight"},
+    {name:"Hip thrust",sets:"4×12",rest:60,type:"weight"},
+    {name:"Lat machine triangolo",sets:"4×15",rest:60,type:"weight"},
+    {name:"Crunch",sets:"3×25",rest:30,type:"bodyweight"},
+    {name:"Tapis roulant / Cyclette",sets:"10 min",rest:0,type:"cardio"},
+    {name:"Step up",sets:"3×15",rest:45,type:"bodyweight"},
+    {name:"Piegamenti (push-up)",sets:"3×max",rest:45,type:"bodyweight"},
+    {name:"Alzate laterali",sets:"3×12",rest:45,type:"weight"},
+    {name:"Tapis roulant / Cyclette",sets:"10 min",rest:0,type:"cardio"},
+  ],
+  [
+    {name:"Leg press orizzontale",sets:"4×10",rest:60,type:"weight"},
+    {name:"Row (rematore)",sets:"4×12",rest:60,type:"weight"},
+    {name:"Panca inclinata bilanciere",sets:"4× Cedimento",rest:60,type:"weight"},
+    {name:'Leg raises',sets:'3×60"',rest:30,type:"bodyweight"},
+    {name:"Tapis roulant / Cyclette",sets:"10 min",rest:0,type:"cardio"},
+    {name:"Row (macchina)",sets:"3×12",rest:45,type:"weight"},
+    {name:"Leg curl",sets:"3×15",rest:45,type:"weight"},
+    {name:"Lento avanti su panca 75°",sets:"3×10",rest:45,type:"weight"},
+    {name:"Tapis roulant / Cyclette",sets:"10 min",rest:0,type:"cardio"},
+  ]
+];
+
+let WORKOUTS;
+
+function loadWorkouts() {
+  try {
+    const s = localStorage.getItem('workouts_v3');
+    if (s) { WORKOUTS = JSON.parse(s); return; }
+  } catch(e) {}
+  WORKOUTS = JSON.parse(JSON.stringify(DEFAULT_WORKOUTS));
+}
+
+function persist() { localStorage.setItem('workouts_v3', JSON.stringify(WORKOUTS)); }
+
+function getKey(d,i) { return `g${d}_e${i}`; }
+function loadWeight(d,i) { return localStorage.getItem(getKey(d,i)) || ''; }
+function saveWeight(d,i,v) { localStorage.setItem(getKey(d,i), v); }
+function loadNote(d,i) { return localStorage.getItem('note_'+getKey(d,i)) || ''; }
+function saveNoteLS(d,i,v) { localStorage.setItem('note_'+getKey(d,i), v); }
+
+// ---- RENDER ----
+function buildExercises(day) {
+  const container = document.getElementById('exercises-'+day);
+  let html = '';
+  WORKOUTS[day].forEach((ex, idx) => {
+    const w = loadWeight(day, idx);
+    const note = loadNote(day, idx);
+    const isCardio = ex.type === 'cardio';
+    const isBody = ex.type === 'bodyweight';
+    const eName = ex.name.replace(/'/g,"\\'");
+    const restSec = ex.rest || 0;
+
+    const badgeRest = restSec > 0 ? `<span class="badge rest">⏱ ${restSec}″</span>` : '';
+    const badgeCardio = isCardio ? `<span class="badge cardio-badge">🚴 Cardio</span>` : '';
+
+    let actions = '';
+    if (isCardio) {
+      actions = `<div class="card-actions">
+        <button class="timer-btn" style="flex:1" onclick="startTimer(${restSec>0?restSec:600},'${eName}',this)">▶ <span>Avvia 10 min</span></button>
+      </div>`;
+    } else if (isBody) {
+      actions = `<div class="card-actions">
+        <button class="timer-btn" style="flex:1" onclick="startTimer(${restSec},'${eName}',this)">⏱ <span>Recupero ${restSec}″</span></button>
+      </div>
+      <div class="note-row"><textarea class="note-input" rows="1" placeholder="Note..." oninput="saveNoteLS(${day},${idx},this.value)">${note}</textarea></div>`;
+    } else {
+      actions = `<div class="card-actions">
+        <div class="weight-group">
+          <button class="weight-btn" onclick="adjustWeight(${day},${idx},-2.5)">−</button>
+          <input class="weight-input" id="winput-${day}-${idx}" type="number" inputmode="decimal" step="0.5" value="${w}" placeholder="—" onchange="saveWeight(${day},${idx},this.value);showToast('✓ Peso salvato')">
+          <span class="weight-label">kg</span>
+          <button class="weight-btn" onclick="adjustWeight(${day},${idx},2.5)">+</button>
+        </div>
+        <button class="timer-btn" onclick="startTimer(${restSec},'${eName}',this)">⏱ <span>${restSec}″</span></button>
+      </div>
+      <div class="note-row"><textarea class="note-input" rows="1" placeholder="Note serie..." oninput="saveNoteLS(${day},${idx},this.value)">${note}</textarea></div>`;
+    }
+
+    html += `<div class="exercise-card${isCardio?' cardio':''}">
+      <div class="card-header">
+        <div class="exercise-num">${String(idx+1).padStart(2,'0')}</div>
+        <div class="exercise-info">
+          <div class="exercise-name">${ex.name}</div>
+          <div class="exercise-meta"><span class="badge sets">${ex.sets}</span>${badgeRest}${badgeCardio}</div>
+        </div>
+        <button class="edit-btn" onclick="openEditSheet(${day},${idx})">✏️</button>
+      </div>${actions}</div>`;
+  });
+  container.innerHTML = html;
+}
+
+// ---- WEIGHT ----
+function adjustWeight(day, idx, delta) {
+  const input = document.getElementById(`winput-${day}-${idx}`);
+  let val = parseFloat(input.value) || 0;
+  val = Math.max(0, Math.round((val + delta) * 2) / 2);
+  input.value = val;
+  saveWeight(day, idx, val);
+  showToast('✓ Peso salvato');
+}
+
+// ---- TIMER ----
+let timerInterval=null, timerTotal=0, timerLeft=0, activeBtn=null;
+
+function startTimer(sec, name, btn) {
+  if (!sec || sec<=0) return;
+  if (timerInterval) clearInterval(timerInterval);
+  if (activeBtn) { activeBtn.classList.remove('active','done'); if(activeBtn.dataset.orig) activeBtn.innerHTML=activeBtn.dataset.orig; }
+  timerTotal=sec; timerLeft=sec; activeBtn=btn; btn.dataset.orig=btn.innerHTML;
+  document.getElementById('timerExName').textContent=name;
+  const ov=document.getElementById('timerOverlay');
+  ov.classList.remove('done-state'); ov.classList.add('visible');
+  btn.classList.add('active'); updateTimerUI();
+  timerInterval=setInterval(()=>{
+    timerLeft--;
+    updateTimerUI();
+    if(timerLeft<=0){
+      clearInterval(timerInterval); timerInterval=null;
+      ov.classList.add('done-state');
+      document.getElementById('timerDisplay').textContent='✓';
+      btn.classList.remove('active'); btn.classList.add('done'); btn.innerHTML='✓ <span>Fatto!</span>';
+      if(navigator.vibrate) navigator.vibrate([200,100,200]);
+      setTimeout(()=>ov.classList.remove('visible'), 2500);
+    }
+  },1000);
+}
+
+function updateTimerUI(){
+  const circ=213.6;
+  document.getElementById('timerRing').style.strokeDashoffset=circ*(1-timerLeft/timerTotal);
+  const m=Math.floor(timerLeft/60), s=timerLeft%60;
+  document.getElementById('timerDisplay').textContent=m>0?`${m}:${String(s).padStart(2,'0')}`:timerLeft;
+}
+
+function stopTimer(){
+  if(timerInterval) clearInterval(timerInterval); timerInterval=null;
+  document.getElementById('timerOverlay').classList.remove('visible');
+  if(activeBtn){ activeBtn.classList.remove('active','done'); if(activeBtn.dataset.orig) activeBtn.innerHTML=activeBtn.dataset.orig; activeBtn=null; }
+}
+
+// ---- TABS ----
+function switchDay(day){
+  document.querySelectorAll('.day-panel').forEach((p,i)=>p.classList.toggle('active',i===day));
+  document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('active',i===day));
+  stopTimer();
+}
+
+// ---- TOAST ----
+let toastTO;
+function showToast(msg='✓ Salvato!'){
+  const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show');
+  clearTimeout(toastTO); toastTO=setTimeout(()=>t.classList.remove('show'),1600);
+}
+
+// ---- EDIT SHEET ----
+let editDay=null, editIdx=null, isAddMode=false, currentType='weight';
+
+function selectType(type){
+  currentType=type;
+  document.querySelectorAll('.type-option').forEach(el=>el.classList.toggle('selected',el.dataset.type===type));
+}
+
+function openEditSheet(day, idx){
+  editDay=day; editIdx=idx; isAddMode=false;
+  const ex=WORKOUTS[day][idx];
+  document.getElementById('sheetTitle').textContent='Modifica Esercizio';
+  document.getElementById('editName').value=ex.name;
+  document.getElementById('editSets').value=ex.sets;
+  document.getElementById('editRest').value=ex.rest||'';
+  document.getElementById('deleteBtn').style.display='';
+  selectType(ex.type||'weight');
+  openSheet();
+}
+
+function openAddSheet(day){
+  editDay=day; editIdx=null; isAddMode=true;
+  document.getElementById('sheetTitle').textContent='Nuovo Esercizio';
+  document.getElementById('editName').value='';
+  document.getElementById('editSets').value='';
+  document.getElementById('editRest').value='60';
+  document.getElementById('deleteBtn').style.display='none';
+  selectType('weight');
+  openSheet();
+}
+
+function openSheet(){
+  document.getElementById('editSheet').classList.add('visible');
+  document.getElementById('sheetBackdrop').classList.add('visible');
+  document.body.style.overflow='hidden';
+  setTimeout(()=>document.getElementById('editName').focus(),400);
+}
+
+function closeEditSheet(){
+  document.getElementById('editSheet').classList.remove('visible');
+  document.getElementById('sheetBackdrop').classList.remove('visible');
+  document.body.style.overflow='';
+}
+
+function saveEdit(){
+  const nameEl=document.getElementById('editName');
+  const name=nameEl.value.trim();
+  if(!name){ nameEl.classList.add('error'); setTimeout(()=>nameEl.classList.remove('error'),1500); nameEl.focus(); return; }
+  const sets=document.getElementById('editSets').value.trim()||'—';
+  const rest=parseInt(document.getElementById('editRest').value)||0;
+  const ex={name,sets,rest,type:currentType};
+  if(isAddMode){ WORKOUTS[editDay].push(ex); }
+  else { WORKOUTS[editDay][editIdx]=ex; }
+  persist();
+  buildExercises(editDay);
+  closeEditSheet();
+  showToast(isAddMode?'✓ Esercizio aggiunto':'✓ Esercizio aggiornato');
+}
+
+function deleteExercise(){
+  if(editIdx===null) return;
+  const name=WORKOUTS[editDay][editIdx].name;
+  if(!confirm(`Eliminare "${name}"?`)) return;
+  WORKOUTS[editDay].splice(editIdx,1);
+  persist();
+  buildExercises(editDay);
+  closeEditSheet();
+  showToast('🗑 Eliminato');
+}
+
+// ---- INIT ----
+loadWorkouts();
+[0,1,2,3].forEach(d=>buildExercises(d));
+</script>
+</body>
+</html>
